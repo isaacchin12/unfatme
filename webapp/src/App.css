@@ -1,0 +1,165 @@
+/* Screen-level layout styles for the UnfatMe app shell. */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  padding-top: max(env(safe-area-inset-top, 0px), var(--telegram-inset-top, 0px));
+  background: var(--bg);
+}
+
+.app-shell.no-tab-bar {
+  padding-bottom: var(--app-inset-bottom);
+}
+
+/* Loading / error placeholder */
+.screen-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  color: var(--hint);
+  font-size: 14px;
+}
+
+.goal-flow {
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: 24px clamp(16px, 5vw, 28px) 32px;
+}
+
+.goal-flow-heading {
+  margin-bottom: 16px;
+}
+
+.goal-flow h1 {
+  font-size: 1.85rem;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.goal-flow p,
+.goal-flow li {
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.goal-flow p[role="alert"] {
+  margin-top: 12px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.goal-action,
+.goal-secondary {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.goal-secondary {
+  background: transparent;
+  color: var(--text);
+}
+
+.goal-action:hover:enabled,
+.goal-secondary:hover:enabled {
+  opacity: 0.85;
+}
+
+.goal-action:disabled,
+.goal-secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.goal-flow :is(button, input, select):focus-visible,
+.editgoals:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.goal-flow h1:focus {
+  outline: none;
+}
+
+.goal-fields {
+  min-inline-size: 0;
+  margin-block: 16px 0;
+  padding: 0 4px;
+  border: 1px solid var(--sep);
+}
+
+.goal-fields .ginput {
+  min-height: 44px;
+  font-size: 1rem;
+}
+
+.goal-field-unit {
+  color: var(--text2);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.onboarding .onboarding-step {
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+}
+
+.onboarding-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-inline-size: 0;
+  margin-block: 20px 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding-fields legend {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+
+.onboarding-fields label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.onboarding-fields :is(input, select) {
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 9px;
+  border: 1px solid var(--sep);
+  border-radius: 10px;
+  background: var(--card2);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.onboarding-guide {
+  display: grid;
+  gap: 12px;
+  padding-left: 24px;
+}
+
+.onboarding-allowance {
+  margin-block: 20px;
+  padding: 12px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--card2);
+}

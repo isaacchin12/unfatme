@@ -1,0 +1,12 @@
+webapp/node_modules
+webapp/dist
+__pycache__
+*.pyc
+.env
+*.db
+!food_reference.db
+dev_food_photos
+usda_downloads
+.git
+.planning
+.pytest_cache

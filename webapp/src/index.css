@@ -1,0 +1,2077 @@
+/* UnfatMe design system, tokens mapped to Telegram themeParams via JS at boot. */
+
+:root {
+  /* Light theme defaults */
+  --bg:     #ffffff;
+  --bg2:    #eceef1;
+  --card:   #ffffff;
+  --card2:  #f4f5f7;
+  --text:   #0b0d10;
+  --text2:  #5b6470;
+  --hint:   #8b929c;
+  --sep:    rgba(60,60,67,.12);
+  --accent: #2aabee;
+  --accent2:#1a93d4;
+  --hi:     #1aa863;
+  --mid:    #f0920e;
+  --lo:     #e2483d;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05);
+
+  /* Layout */
+  --page-pad:    14px;
+  --col-max:     100%;
+  --radius-card: 18px;
+  --radius-pill: 12px;
+  --radius-box:  6px;
+  --app-inset-bottom: max(env(safe-area-inset-bottom, 0px), var(--telegram-inset-bottom, 0px));
+
+  /* Typography */
+  --font-ui:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Dark is a class toggled off WebApp.colorScheme, so themeChanged re-skins at
+   runtime. Values transcribed verbatim from the locked UI-SPEC dark set. */
+.dark {
+  --bg:     #17212b;
+  --bg2:    #0d141c;
+  --card:   #1d2a37;
+  --card2:  #232f3d;
+  --text:   #ffffff;
+  --text2:  #a4b0bd;
+  --hint:   #69788a;
+  --sep:    rgba(255,255,255,.08);
+  --accent: #3db6f2;
+  --accent2:#62c4f5;
+  --hi:     #2fd07a;
+  --mid:    #ffa726;
+  --lo:     #ff6258;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.32);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Phone column: matches the ~402px design spec.
+   Extra bottom padding so content never hides under the 26px-raised FAB. */
+.page {
+  width: 100%;
+  max-width: var(--col-max);
+  padding: var(--page-pad) var(--page-pad) 40px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Numeric HUD uses JetBrains Mono */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Confidence color helpers */
+.conf-hi  { color: var(--hi);  }
+.conf-mid { color: var(--mid); }
+.conf-lo  { color: var(--lo);  }
+
+/* Card surfaces */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px;
+}
+.card2 {
+  background: var(--card2);
+  border-radius: var(--radius-card);
+  padding: 12px 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Loading skeletons (pulse, not spinner) to avoid layout shift on fetch.
+   -------------------------------------------------------------------------- */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .45; }
+}
+.skeleton {
+  background: var(--card2);
+  border-radius: var(--radius-card);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Hero ring card.
+   -------------------------------------------------------------------------- */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+}
+.herostat {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  flex: 1;
+}
+
+/* Progress ring: 128px SVG, accent circle animates stroke-dashoffset on load. */
+.ringbox {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  flex: none;
+}
+.ringbox .accent {
+  transition: stroke-dashoffset 0.6s cubic-bezier(.2,.7,.2,1);
+}
+.ringtxt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ringnum {
+  font-family: var(--font-num);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.ringcap {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--hint);
+}
+.ringtot {
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+/* --------------------------------------------------------------------------
+   Macro bars.
+   -------------------------------------------------------------------------- */
+.macro {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.macrotop {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.mt-r {
+  font-family: var(--font-num);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text2);
+}
+.mtrack {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--card2);
+  overflow: hidden;
+}
+.mfill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.6s cubic-bezier(.2,.7,.2,1);
+}
+.f-p   { background: var(--accent); }
+.f-c   { background: var(--mid); }
+.f-f   { background: var(--hi); }
+.f-fib { background: #8b5cf6; }   /* purple for dietary fiber */
+.over { color: var(--lo); }
+
+/* --------------------------------------------------------------------------
+   Section label + meal list.
+   -------------------------------------------------------------------------- */
+.sec {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--hint);
+  margin: 18px 6px 8px;
+}
+.mealrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+/* Hairline between rows, inset past the thumbnail. */
+.mealrow + .mealrow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 74px;
+  right: 0;
+  height: 1px;
+  background: var(--sep);
+}
+.mthumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--card2);
+  flex: none;
+}
+.mmeta {
+  flex: 1;
+  min-width: 0;
+}
+.mname {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mtime {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--hint);
+}
+.mkcal {
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 700;
+}
+.mkcal small {
+  font-size: 10px;
+  color: var(--hint);
+  font-weight: 500;
+  margin-left: 1px;
+}
+.chevr {
+  width: 8px;
+  height: 14px;
+  color: var(--hint);
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom tab bar (.nav) with safe-area bottom inset (FOUN-07), camera FAB.
+   -------------------------------------------------------------------------- */
+.nav {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  padding: 8px 6px max(24px, var(--app-inset-bottom));
+  background: var(--card);
+}
+.navbtn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--hint);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.navbtn.on {
+  color: var(--accent);
+}
+.navic {
+  width: 25px;
+  height: 25px;
+}
+.fabwrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+.fab {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, #2aabee, #1a8fd0);
+  box-shadow: 0 4px 12px rgba(42,171,238,.4);
+  color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Empty state + onboarding hint.
+   -------------------------------------------------------------------------- */
+.empty {
+  text-align: center;
+  color: var(--hint);
+  padding: 28px 18px;
+}
+.retry-btn {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.caphint {
+  font-size: 12px;
+  color: var(--hint);
+  margin: 12px 6px 0;
+  line-height: 1.5;
+}
+.caphint b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.scan-balance {
+  margin: 12px 6px 0;
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.scan-balance b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.capwrap > .scan-balance {
+  margin: 0 6px 10px;
+}
+
+/* --------------------------------------------------------------------------
+   Capture screen (Phase 2). Classes ported verbatim from Nom.dc.html.
+   -------------------------------------------------------------------------- */
+.capwrap {
+  padding: 14px;
+}
+.capframe {
+  border-radius: 22px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--shadow);
+  background: #000;
+}
+.capimg {
+  width: 100%;
+  display: block;
+  max-height: 62vh;
+  object-fit: cover;
+}
+/* Empty tappable frame before any photo is selected. */
+.capempty {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.capemoji {
+  font-size: 44px;
+  line-height: 1;
+  color: var(--accent);
+}
+.capemptytext {
+  font-size: 14px;
+  font-weight: 600;
+}
+.thumbstrip {
+  display: flex;
+  gap: 10px;
+  padding: 14px 0 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cthumb {
+  width: 62px;
+  height: 62px;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+}
+.cthumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cthumb.sel {
+  outline: 2px solid var(--accent);
+}
+.cthumb .pnum {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  font-family: var(--font-num);
+  font-size: 9px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 5px;
+  padding: 1px 4px;
+}
+.cthumb .premove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+.cadd {
+  width: 62px;
+  height: 62px;
+  border-radius: 13px;
+  border: 1.5px dashed var(--accent);
+  background: none;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  flex-shrink: 0;
+  line-height: 1.15;
+  /* position: relative puts .cadd in the same stacking layer as .cthumb so
+     thumbnail shadows don't paint on top of it; z-index: 1 keeps it above
+     siblings that also have position: relative (e.g. a freshly added thumb);
+     box-shadow matches the visual treatment of .cthumb so the strip reads as
+     one row of equally-weighted tiles (fixes the "not in line" appearance). */
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow);
+}
+.cadd span {
+  font-size: 20px;
+  line-height: 1;
+}
+.cadd:active {
+  background: var(--card2);
+}
+
+/* --------------------------------------------------------------------------
+   Detect screen (Phase 2). Classes ported verbatim from Nom.dc.html / UI-SPEC.
+   .dimg overrides the prototype object-fit:cover with contain so percentage
+   bounding boxes map linearly over the letterboxed image.
+   -------------------------------------------------------------------------- */
+.detwrap {
+  padding-bottom: 24px;
+}
+.derr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--lo) 12%, var(--card));
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.derr span {
+  flex: 1;
+}
+.dphoto {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: #000;
+}
+/* Swipeable strip that holds one .dslide per album photo. Lives inside .dphoto
+   so overlays (dgrid, scanline, hud) stay on top regardless of scroll position. */
+.dscroll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.dscroll::-webkit-scrollbar {
+  display: none;
+}
+/* Each slide fills the frame and is position:relative so dbox left/top percentages
+   anchor to the slide, not the frame, making boxes travel with their photo. */
+.dslide {
+  flex: 0 0 100%;
+  height: 100%;
+  position: relative;
+  scroll-snap-align: start;
+}
+/* Live pipeline log feed shown below the photo while scanning. Terminal look:
+   dark translucent panel, mono font, green text, auto-scrolls to newest line. */
+.dlogfeed {
+  margin-top: 8px;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.82);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.5;
+  color: #5ef08a;
+}
+.dlogline {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.dlogline::before {
+  content: "› ";
+  opacity: 0.6;
+}
+.dimg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.dgrid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(42, 171, 238, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42, 171, 238, 0.13) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.scanning .dgrid {
+  opacity: 1;
+}
+.scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  height: 140px;
+  top: -140px;
+  background: linear-gradient(
+    to bottom,
+    rgba(42, 171, 238, 0),
+    rgba(42, 171, 238, 0.28) 70%,
+    rgba(42, 171, 238, 0.9)
+  );
+  border-bottom: 2px solid #4fc3ff;
+  box-shadow: 0 0 26px 6px rgba(42, 171, 238, 0.5);
+  opacity: 0;
+}
+.scanning .scanline {
+  animation: scan 1.7s cubic-bezier(0.5, 0, 0.5, 1) forwards;
+  opacity: 1;
+}
+@keyframes scan {
+  0% {
+    top: -140px;
+  }
+  100% {
+    top: 100%;
+  }
+}
+.hud {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 600;
+  color: #bfe9ff;
+  background: rgba(8, 22, 33, 0.6);
+  backdrop-filter: blur(6px);
+  padding: 4px 8px;
+  border-radius: 7px;
+  letter-spacing: 0.4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.scanning .hud,
+.done .hud {
+  opacity: 1;
+}
+.hud .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4fc3ff;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+.dbox {
+  position: absolute;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  opacity: 0;
+  transform: scale(0.9);
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.done .dbox {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.45s, transform 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.dbox.sel {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 18px 3px currentColor;
+}
+.b-hi {
+  border-color: #2fd07a;
+  color: #2fd07a;
+}
+.b-mid {
+  border-color: #ffb13d;
+  color: #ffb13d;
+}
+.b-lo {
+  border-color: #ff6258;
+  color: #ff6258;
+}
+.dtag {
+  position: absolute;
+  top: -1px;
+  left: -2px;
+  transform: translateY(-100%);
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 5px 5px 5px 0;
+  white-space: nowrap;
+  background: currentColor;
+}
+.dtag span {
+  color: #08131c;
+}
+.dtag i {
+  font-style: normal;
+  color: rgba(8, 19, 28, 0.7);
+  margin-left: 5px;
+}
+.corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 2px solid currentColor;
+}
+.c-tl {
+  top: -2px;
+  left: -2px;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 4px 0 0 0;
+}
+.c-br {
+  bottom: -2px;
+  right: -2px;
+  border-left: 0;
+  border-top: 0;
+  border-radius: 0 0 4px 0;
+}
+.ddots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 0 2px;
+}
+.ddot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--sep);
+  cursor: pointer;
+}
+.ddot.on {
+  background: var(--accent);
+}
+.dlegend {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 14px 14px 4px;
+}
+.lchip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 11px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  color: var(--text);
+}
+.lchip .lpct {
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text2);
+}
+.lchip.sel {
+  outline: 2px solid var(--accent);
+}
+.lswatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.s-hi {
+  background: var(--hi);
+}
+.s-mid {
+  background: var(--mid);
+}
+.s-lo {
+  background: var(--lo);
+}
+.dhint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--hint);
+  padding: 8px 14px 0;
+}
+.dpop {
+  margin: 12px 14px 0;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.dpoprow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dpopname {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.dpopsub {
+  font-size: 12px;
+  color: var(--hint);
+  margin-top: 2px;
+}
+.confbig {
+  font-family: var(--font-num);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+}
+.conf-hi {
+  color: var(--hi);
+}
+.conf-mid {
+  color: var(--mid);
+}
+.conf-lo {
+  color: var(--lo);
+}
+.conflab {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--hint);
+  font-weight: 600;
+  text-align: right;
+  margin-top: 2px;
+}
+.dpopacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  border-top: 0.5px solid var(--sep);
+  padding-top: 12px;
+}
+.dpopacts .alab {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 2px;
+}
+.altchip {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--sep);
+  background: var(--card2);
+  cursor: pointer;
+  color: var(--text);
+}
+.altchip:active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.altchip .ak {
+  font-family: var(--font-num);
+  color: var(--hint);
+  font-weight: 500;
+  margin-left: 6px;
+  font-size: 11px;
+}
+.altchip.suggest {
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: none;
+}
+/* Destructive remove button at the bottom of the detect popover. */
+.dpopdel {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--lo);
+  background: transparent;
+  color: var(--lo);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dpopdel:active {
+  background: var(--lo);
+  color: #fff;
+}
+.suggestbox {
+  display: flex;
+  gap: 8px;
+}
+.suggestinput {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--sep);
+  background: var(--card2);
+  border-radius: 11px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  color: var(--text);
+  outline: none;
+}
+.suggestinput:focus {
+  border-color: var(--accent);
+}
+.suggestbtn {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 11px;
+  padding: 0 17px;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.suggestbtn:active {
+  background: var(--accent2);
+}
+
+/* --------------------------------------------------------------------------
+   Review screen (Phase 2). Classes ported verbatim from Nom.dc.html / UI-SPEC.
+   Summary card (.summ), item rows with the gram stepper, and the low-confidence
+   alternatives row.
+   -------------------------------------------------------------------------- */
+.summ {
+  display: flex;
+  justify-content: space-around;
+  padding: 16px;
+  text-align: center;
+}
+.summ .sv {
+  font-size: 20px;
+  font-weight: 700;
+  font-family: var(--font-num);
+  letter-spacing: -0.5px;
+}
+.summ .sl {
+  font-size: 10.5px;
+  color: var(--hint);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  margin-top: 2px;
+}
+.summ .sd {
+  width: 0.5px;
+  background: var(--sep);
+}
+
+/* Split-share card: subdued row that expands inline when active */
+.card.splitcard {
+  background: var(--card2);
+  padding: 11px 14px;
+}
+.splitrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.splittitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.splitbadge {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-num);
+  color: var(--accent);
+  background: rgba(61, 182, 242, 0.14);
+  padding: 2px 7px;
+  border-radius: 8px;
+}
+.splitpanel {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.splitpresets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.splitcustom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.splitperitems {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.splititemrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.splititemname {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.splititemshr {
+  font-family: var(--font-num);
+  font-size: 12px;
+  color: var(--hint);
+  min-width: 32px;
+}
+
+.revrow {
+  padding: 13px 14px;
+  position: relative;
+}
+.revrow + .revrow::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.revhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.revname {
+  flex: 1;
+  min-width: 0;
+}
+.revtitle {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+.revsrc {
+  font-size: 11px;
+  color: var(--hint);
+  margin-top: 2px;
+  font-family: var(--font-num);
+}
+.revk {
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font-num);
+  text-align: right;
+}
+.revk small {
+  font-size: 10px;
+  color: var(--hint);
+  font-weight: 500;
+  display: block;
+  font-family: inherit;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 9px;
+  font-family: var(--font-num);
+}
+.chip-hi {
+  background: color-mix(in srgb, var(--hi) 16%, transparent);
+  color: var(--hi);
+}
+.chip-mid {
+  background: color-mix(in srgb, var(--mid) 18%, transparent);
+  color: var(--mid);
+}
+.chip-lo {
+  background: color-mix(in srgb, var(--lo) 16%, transparent);
+  color: var(--lo);
+}
+.revctl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  background: var(--card2);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.stepbtn {
+  width: 34px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 19px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.stepbtn:active {
+  background: var(--sep);
+}
+.stepval {
+  min-width: 54px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-num);
+  /* when rendered as a button, strip button chrome */
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.stepval:active {
+  color: var(--accent);
+}
+/* Inline number input that replaces the stepval when tapped */
+.portinput {
+  min-width: 54px;
+  width: 64px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-num);
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  background: var(--card2);
+  color: var(--text);
+  padding: 2px 4px;
+  outline: none;
+}
+/* Quick-set gram preset chips, shown below the stepper while editing */
+.portpresets {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+  flex-wrap: wrap;
+}
+.portchip {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-num);
+  padding: 3px 9px;
+  border-radius: 9px;
+  border: 1.5px solid var(--sep);
+  background: var(--card2);
+  color: var(--text2);
+  cursor: pointer;
+}
+.portchip:active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.xbtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--card2);
+  color: var(--hint);
+  cursor: pointer;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.editbtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 0;
+  background: none;
+  color: var(--hint);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.editbtn:active { color: var(--accent); }
+
+/* Macro override editor */
+.macroeditor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  padding: 10px 0 6px;
+  border-top: 1px solid var(--sep);
+  margin-top: 8px;
+}
+.merow {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.melabel {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--hint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.meinput {
+  width: 100%;
+  font-size: 15px;
+  font-family: var(--font-num);
+  padding: 5px 8px;
+  border: 1.5px solid var(--sep);
+  border-radius: 8px;
+  background: var(--card2);
+  color: var(--text);
+  text-align: right;
+  box-sizing: border-box;
+}
+.meinput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.medone {
+  grid-column: 1 / -1;
+  align-self: center;
+  justify-self: end;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.alts {
+  margin-top: 11px;
+}
+.altslab {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--lo);
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.altrow {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   Phase 3: Photo Wall + Meal Detail (verbatim from Nom.dc.html, mono mapped
+   to var(--font-num)).
+   -------------------------------------------------------------------------- */
+
+/* Wall segmented control (WALL-01) */
+.seg {
+  display: flex;
+  background: var(--card2);
+  border-radius: 11px;
+  padding: 3px;
+  margin: 12px 14px 4px;
+  gap: 2px;
+}
+.segbtn {
+  flex: 1;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  padding: 7px 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.segbtn.on {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Wall Grid + By-day grid (WALL-02, WALL-04) */
+.wgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+}
+.wtile {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--card2);
+}
+.wtile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s;
+}
+.wtile:active img {
+  transform: scale(1.05);
+}
+.wk {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  padding: 2px 6px;
+  border-radius: 7px;
+}
+
+/* Wall Gallery masonry (WALL-03) */
+.masonry {
+  columns: 2;
+  column-gap: 8px;
+  padding: 10px;
+}
+.mtile {
+  break-inside: avoid;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.mtile img {
+  width: 100%;
+  display: block;
+}
+.mtile .cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 10px 9px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
+  color: #fff;
+}
+.mtile .cap b {
+  font-size: 12.5px;
+  font-weight: 600;
+  display: block;
+  line-height: 1.2;
+}
+.mtile .cap span {
+  font-size: 11px;
+  font-family: var(--font-num);
+  opacity: 0.9;
+}
+
+/* Wall By-day headers (WALL-04) */
+.daygrp {
+  margin-bottom: 6px;
+}
+.dayhdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 16px 16px 8px;
+}
+.dayhdr b {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.dayhdr span {
+  font-size: 12px;
+  color: var(--hint);
+  font-family: var(--font-num);
+}
+
+/* Wall pagination + load states */
+.wallsentinel {
+  height: 1px;
+  width: 100%;
+}
+.wallend {
+  text-align: center;
+  color: var(--hint);
+  font-size: 12px;
+  padding: 18px 14px 24px;
+}
+
+/* Meal Detail (MEAL-01..05) */
+.mdhero {
+  position: relative;
+}
+.mdphoto {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+}
+/* Multi-photo carousel */
+.photoscroll {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.photoscroll::-webkit-scrollbar {
+  display: none;
+}
+.photoscroll .mdphoto {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+.photodots {
+  position: absolute;
+  bottom: 68px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.photodot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background 0.2s, transform 0.2s;
+}
+.photodot.active {
+  background: #fff;
+  transform: scale(1.3);
+}
+.mdgrad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  color: #fff;
+}
+.mdtitle {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.mdtime {
+  font-size: 12.5px;
+  opacity: 0.9;
+  margin-top: 2px;
+  font-family: var(--font-num);
+}
+.mdtot {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 16px 16px 4px;
+}
+.mdtot b {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-family: var(--font-num);
+}
+.mdtot span {
+  color: var(--hint);
+  font-weight: 600;
+  font-size: 14px;
+}
+.mdmac {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px 4px;
+}
+.mdmpill {
+  flex: 1;
+  background: var(--card);
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+  padding: 10px;
+  text-align: center;
+}
+.mdmpill b {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--font-num);
+}
+.mdmpill.p b {
+  color: var(--accent);
+}
+.mdmpill.c b {
+  color: var(--mid);
+}
+.mdmpill.f b {
+  color: var(--hi);
+}
+.mdmpill.fib b {
+  color: #8b5cf6;
+}
+.mdmpill span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--hint);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-top: 1px;
+  letter-spacing: 0.3px;
+}
+.itemrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+  position: relative;
+}
+.itemrow + .itemrow:before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.iname {
+  flex: 1;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.ik {
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 14px;
+}
+/* Meal Detail storage footnote (MEAL-04) and delete error, net-new. */
+.mdstore {
+  font-size: 12px;
+  color: var(--hint);
+  padding: 6px 14px 0;
+  word-break: break-all;
+}
+.mdstore b {
+  font-family: var(--font-num);
+  font-weight: 600;
+  color: var(--text2);
+}
+.delbtn {
+  margin: 18px 14px 8px;
+  width: calc(100% - 28px);
+  padding: 14px;
+  border-radius: 14px;
+  border: 0;
+  background: color-mix(in srgb, var(--lo) 13%, transparent);
+  color: var(--lo);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.delbtn.armed {
+  background: var(--lo);
+  color: #fff;
+}
+.delerr {
+  text-align: center;
+  color: var(--lo);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 14px 8px;
+}
+
+/* ----------------------------------------------------------------------- */
+/* Trends: streak card (TREN-01), bar chart (TREN-02), stat grid (TREN-03) */
+/* Ported verbatim from Nom.dc.html, --mono translated to --font-num.       */
+/* ----------------------------------------------------------------------- */
+
+/* Streak card. Gradient is a literal hero surface, theme independent. */
+.streakcard {
+  margin: 0 14px 4px;
+  background: linear-gradient(135deg, #2aabee, #1a7fc0);
+  border-radius: 18px;
+  padding: 18px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 8px 22px rgba(42, 171, 238, 0.35);
+}
+.streaknum {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+.streaktxt {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.streaktxt span {
+  display: block;
+  font-weight: 400;
+  opacity: 0.85;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* 7-day bar chart. The outer .chart owns the side insets plus the top
+   headroom that the value labels overflow into. .bars itself carries NO
+   vertical padding so a bar's height percent and the goal line's bottom
+   percent resolve against the exact same 150px frame and therefore line up.
+   The prototype nested the value/label inside the column and hand-corrected
+   the goal line with a 0.96 fudge; this structure removes the need for it. */
+.chart {
+  padding: 16px 16px 4px;
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 7px;
+  height: 150px;
+  position: relative;
+}
+.barcol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: flex-end;
+  cursor: pointer;
+}
+/* Full-height bar region: the only flow child of the column, so its box is
+   the same 150px the goal line measures against. */
+.barwrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+}
+.bar {
+  position: relative;
+  width: 62%;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--accent);
+  min-height: 3px;
+  transition: height 0.4s ease;
+}
+.bar.under {
+  background: color-mix(in srgb, var(--accent) 45%, var(--card2));
+}
+.bar.today {
+  background: linear-gradient(to top, #2aabee, #5ec8f5);
+}
+/* Value sits above the bar top and overflows into the .chart top padding,
+   so it never steals height from the bar region. */
+.barval {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 2px;
+  font-size: 9px;
+  font-family: var(--font-num);
+  color: var(--text2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.goalline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--mid);
+  z-index: 2;
+}
+/* Weekday labels in their own row under the chart, so they do not compress
+   the bar region. */
+.barlbls {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 6px 16px 0;
+}
+.barlbl {
+  flex: 1;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hint);
+}
+
+/* Goal line legend caption, net-new copy (no prototype equivalent). */
+.barlegend {
+  font-size: 11px;
+  color: var(--hint);
+  text-align: center;
+  padding: 0 14px 4px;
+}
+
+/* 2x2 stat grid. */
+.statgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 14px;
+}
+.statcard {
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 15px;
+}
+.statcard .sn {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  font-family: var(--font-num);
+}
+.statcard .sl {
+  font-size: 12px;
+  color: var(--hint);
+  font-weight: 500;
+  margin-top: 3px;
+}
+.statcard .si {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.statcard .si .up {
+  color: var(--hi);
+}
+.statcard .si .down {
+  color: var(--lo);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Phase 4: Goals / Me view + edit frame (authored in the prototype's        */
+/* vocabulary; each class echoes a cited Phase 1-3 class).                   */
+/* ------------------------------------------------------------------------- */
+
+/* Default-state note (GOAL-04), echoes .derr with an accent tint. */
+.goalnote {
+  margin: 12px 14px 4px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  color: var(--text2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Goals table rows (GOAL-01), echoes .itemrow + hairline. */
+.goalrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  position: relative;
+}
+.goalrow + .goalrow::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.glabel {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+.gval {
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 700;
+}
+.gunit {
+  font-size: 11px;
+  color: var(--hint);
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+/* Reference card (GOAL-02). */
+.refrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  position: relative;
+}
+.refrow + .refrow::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.reflabel {
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 500;
+}
+.refval {
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+/* Edit trigger (GOAL-03), echoes .delbtn box model with accent palette. */
+.editgoals {
+  margin: 14px;
+  width: calc(100% - 28px);
+  padding: 13px;
+  border-radius: 13px;
+  border: 0;
+  background: var(--card2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.editgoals:active {
+  background: var(--sep);
+}
+
+/* Edit frame form fields (GOAL-03). */
+.gedit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  position: relative;
+}
+.gedit + .gedit::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.ginput {
+  width: 96px;
+  text-align: right;
+  border: 1px solid var(--sep);
+  background: var(--card2);
+  border-radius: 11px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: var(--font-num);
+  color: var(--text);
+  outline: none;
+}
+.ginput:focus {
+  border-color: var(--accent);
+}
+.ginput[aria-invalid="true"] {
+  border-color: var(--lo);
+}
+.gedit.readonly .gval {
+  color: var(--hint);
+}
+.gfixed {
+  font-size: 12px;
+  color: var(--hint);
+  padding: 6px 14px 0;
+}
+.gerr {
+  color: var(--lo);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px 0;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Saved meals screens                                                         */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.savedrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card2);
+}
+.savedrow:last-child {
+  border-bottom: none;
+}
+
+.savedinfo {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.savedname {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.savedmeta {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+  font-family: var(--font-num);
+}
+
+.savedpcf {
+  opacity: 0.75;
+}
+
+.savedlogbtn {
+  flex-shrink: 0;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.15s;
+}
+.savedlogbtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.savednameinput {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--card2);
+  padding: 8px 0;
+  font-size: 15px;
+  color: var(--text, inherit);
+  outline: none;
+  font-family: inherit;
+}
+.savednameinput::placeholder {
+  color: var(--text2);
+}
+.savednameinput:focus {
+  border-bottom-color: var(--accent);
+}
+
+.savedpage {
+  padding-bottom: 80px;
+}
+
+.savedSaveBtn {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 16px auto 0;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 0;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.15s;
+}
+.savedSaveBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   Toast (general + undo-delete). Fixed bottom bar, auto-dismiss.
+   -------------------------------------------------------------------------- */
+.toast {
+  position: fixed;
+  bottom: calc(16px + var(--app-inset-bottom));
+  left: 16px;
+  right: 16px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  z-index: 200;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  animation: toastIn 0.18s ease;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.toastundo {
+  pointer-events: auto;
+}
+.toastundobtn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* .portchip.active: persistent toggle state (vs :active pseudo which is tap-only). */
+.portchip.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}

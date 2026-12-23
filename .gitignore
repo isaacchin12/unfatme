@@ -1,0 +1,48 @@
+# Environment
+.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyc
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# Database and data files (local; not committed)
+calories.db
+*.db-shm
+*.db-wal
+
+# Downloaded USDA data
+usda_downloads/
+
+# Meal images (content-addressed store; not committed)
+meal_images/
+
+# Dev scratch photos
+dev_food_photos/
+
+# Pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
+
+# Tool session artifacts
+.playwright-mcp/
+reports/
+
+# Internal dev config (Claude Code project instructions)
+CLAUDE.md
