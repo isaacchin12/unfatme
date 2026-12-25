@@ -68,6 +68,7 @@ it("opens the Goals link, saves edits, and shows the saved targets on both tabs"
   window.history.replaceState(null, "", "/?screen=goals");
   const fetch = mockBackend(true);
   render(<App />);
+    expect(await screen.findByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
   fireEvent.click(await screen.findByRole("button", { name: "Edit goals" }));
   fireEvent.change(await screen.findByRole("spinbutton", { name: "Protein (g)" }), {
     target: { value: "120" },

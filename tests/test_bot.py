@@ -854,6 +854,8 @@ def test_bot_app_launch_commands(tmp_path, monkeypatch, url, chat_type, has_laun
         assert len(start.message.replies) == 2
         launch = start.message.reply_markups[1].inline_keyboard[0][0]
         assert (launch.text, launch.web_app.url) == ("Start setup", url)
+        privacy = start.message.reply_markups[1].inline_keyboard[1][0]
+        assert (privacy.text, privacy.url) == ("Privacy policy", "https://example.com/privacy")
         edit = goals.message.reply_markups[0].inline_keyboard[0][0]
         assert (edit.text, edit.web_app.url) == ("Edit goals", f"{url}&screen=goals")
 

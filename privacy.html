@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy | UnfatMe</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f4f5f7;
+      --surface: #fff;
+      --text: #0b0d10;
+      --link: #086894;
+      --divider: #d7dbe1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0d141c;
+        --surface: #17212b;
+        --text: #fff;
+        --link: #62c4f5;
+        --divider: #334454;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(12px, 4vw, 48px);
+      background: var(--background);
+      color: var(--text);
+      font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: clamp(20px, 5vw, 44px);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+    h1, h2 { margin: 0; line-height: 1.25; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.25rem; }
+    p, ul { margin: 0.75rem 0 0; }
+    ul { padding-inline-start: 1.3rem; }
+    li + li { margin-top: 0.65rem; }
+    section {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--divider);
+    }
+    a { color: var(--link); text-underline-offset: 0.15em; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>UnfatMe privacy policy</h1>
+      <p>This page covers <a href="https://t.me/unfatme_bot">@unfatme_bot</a> and its Telegram Mini App.</p>
+    </header>
+
+    <section>
+      <h2>Questions and deletion</h2>
+      <p>Message <a href="https://t.me/thunder_chin">@thunder_chin</a> on Telegram to ask a privacy question or request deletion of your meals, photos, goals, saved meals, scan usage counts, and cached analysis results. A deletion request does not cover the audit log or server logs. The audit log can include your Telegram ID, times, actions, meal IDs, and photo hashes. You can delete individual meals yourself in UnfatMe.</p>
+    </section>
+
+    <section>
+      <h2>What UnfatMe keeps</h2>
+      <ul>
+        <li>Your numeric Telegram user ID ties your records to your account. UnfatMe does not save Telegram first names, last names, or usernames as profile fields.</li>
+        <li>UnfatMe saves logged meals, including food names, portions, nutrition estimates, dates, and any titles or notes you add. It saves meal templates you create and photos attached to confirmed meals.</li>
+        <li>UnfatMe saves your daily targets. If you save suggested goals, it also saves your starting weight, any target weight you enter, and the energy estimates used for the suggestion.</li>
+        <li>UnfatMe keeps some analysis results for reuse, including results from scans you have yet to log. It records scan usage and audit events. The audit log can include your Telegram ID, times, actions, meal IDs, photo hashes, model names, and reported costs.</li>
+        <li>The Mini App saves draft items and notes in the browser's local storage so you can resume a draft after a reload.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Where it is stored and who can see it</h2>
+      <p>The public service runs on Railway. It stores records in a SQLite database and meal photos as separate files on persistent server storage.</p>
+      <p>Server logs can include Telegram IDs, meal IDs and photo hashes. Railway holds them, and we do not set how long.</p>
+      <p>The Mini App checks your Telegram sign-in before showing your meals or photos and restricts those views to your account. The operator can access the server's stored data and view audit reports in a private bot chat.</p>
+    </section>
+
+    <section>
+      <h2>What goes to other services</h2>
+      <ul>
+        <li><strong>OpenRouter and model providers.</strong> UnfatMe sends photos and analysis prompts through OpenRouter for food detection and nutrition label reading. It can also send meal descriptions, food names, and candidate matches for parsing or nutrition estimates. OpenRouter routes the requests to the provider running the selected model. The code uses Google's Gemini and Gemma models by default.</li>
+        <li><strong>USDA FoodData Central.</strong> UnfatMe searches a local food database first. If it needs a live USDA lookup, it sends a food search term or a FoodData Central record ID.</li>
+        <li><strong>Telegram.</strong> Telegram carries messages and photos you send in chat and the bot's replies, including any audit export the operator requests. Telegram also supplies the Mini App's sign-in data.</li>
+        <li><strong>Google Fonts.</strong> Your browser makes a request to Google Fonts to load the font used for numbers in the Mini App.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How long UnfatMe keeps data</h2>
+      <p>UnfatMe has no automatic expiry for its stored meal, photo, goal, scan, or audit records. Deleting a meal yourself removes it from your history, but its photo files and cached analysis results can remain on the server.</p>
+    </section>
+  </main>
+</body>
+</html>

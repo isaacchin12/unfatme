@@ -5165,6 +5165,16 @@ def test_saved_meal_access_and_audit(tmp_path, monkeypatch):
         api.app.dependency_overrides.clear()
 
 
+def test_privacy_is_public_html():
+    import api
+    from fastapi.testclient import TestClient
+
+    response = TestClient(api.app).get("/privacy")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "<h1>UnfatMe privacy policy</h1>" in response.text
+
+
 @pytest.mark.parametrize("token", ["", "  "])
 def test_missing_bot_token_refuses_startup_and_protected_requests(monkeypatch, token):
     import api

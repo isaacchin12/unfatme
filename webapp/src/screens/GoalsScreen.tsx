@@ -151,6 +151,9 @@ export default function GoalsScreen() {
         >
           Saved meals
         </button>
+        <a className="editgoals privacy-link" href="/privacy" target="_blank" rel="noopener">
+          Privacy policy
+        </a>
       </div>
   );
 }

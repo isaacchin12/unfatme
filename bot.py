@@ -29,7 +29,7 @@ import sys
 import uuid
 from datetime import datetime, timezone, timedelta
 from math import isfinite
-from urllib.parse import parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 
 import requests
 
@@ -1163,12 +1163,16 @@ async def cmd_start(
         "Use /usage to check how many scans you have left.",
         reply_markup=HOME_KEYBOARD,
     )
-    launcher = _app_markup(_app_button(update, "Start setup" if pending else "Open UnfatMe"))
+    launcher = _app_button(update, "Start setup" if pending else "Open UnfatMe")
     if launcher:
+        privacy_url = urljoin(launcher.web_app.url, "/privacy")
         await update.message.reply_text(
             "Set your goals or skip straight to logging."
             if pending else "See your meals and edit your goals in the app.",
-            reply_markup=launcher,
+            reply_markup=InlineKeyboardMarkup([
+                [launcher],
+                [InlineKeyboardButton("Privacy policy", url=privacy_url)],
+            ]),
         )
 
 

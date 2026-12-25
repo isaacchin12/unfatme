@@ -1,6 +1,31 @@
-# UnfatMe: AI Calorie Tracker
+# UnfatMe
 
-A production-grade, end-to-end AI nutrition tracking system. Send a meal photo and get an accurate, USDA-backed calorie count in under 30 seconds. Available as a **Telegram bot** and a **Telegram Mini App** (React web UI embedded in Telegram).
+UnfatMe estimates calories and nutrients from a meal photo or description. Review the estimate before logging the meal in Telegram, or open the Mini App to see your history and edit your goals.
+
+**[Try it in Telegram](https://t.me/unfatme_bot)**. Tap **Start**, then send a photo of your meal. You get **40 free photo scans**. Text analysis and some AI-assisted edits draw from the same lifetime allowance. Send `/usage` to check your balance.
+
+Calorie, nutrient, and goal numbers are estimates. UnfatMe does not provide medical advice.
+
+[Privacy policy](https://calorie-tracker-bot-production-75f7.up.railway.app/privacy) · [Report a bug or suggest a change](https://github.com/isaacchin12/unfatme/issues) · [Contact @thunder_chin on Telegram](https://t.me/thunder_chin)
+
+## Run your own copy
+
+Use Python 3.12. Create a Telegram bot with [@BotFather](https://t.me/BotFather) (`/newbot`) and get an [OpenRouter API key](https://openrouter.ai/keys) with credit available.
+
+```bash
+git clone https://github.com/isaacchin12/unfatme.git
+cd unfatme
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+Set `TELEGRAM_BOT_TOKEN` and `OPENROUTER_API_KEY` in `.env`, then run `python bot.py`. Open your new bot in Telegram, tap **Start**, and send a meal photo. The bot initializes its database from the bundled food reference on first run.
+
+See [self-hosting](#self-hosting) to run the bot and Mini App together over HTTPS, or [local setup](#local-setup) to preview the Mini App on your computer.
+
+## How meal estimates work
 
 For meal photos, the vision model identifies foods and estimates portions in grams. UnfatMe scales per-100g values from USDA or Singapore hawker data and flags any model-generated macro estimate for review. For nutrition label photos, the vision model reads the printed values and UnfatMe scales them by the number of servings.
 
@@ -22,24 +47,24 @@ See the [calculation flow](docs/CALCULATION_FLOW.md) for the detection, food res
 
 ---
 
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
 | Vision and nutrition label OCR | OpenRouter ([`VISION_MODEL`](#3-environment-variables)) |
 | Food matching, text meal parsing, and macro fallback | OpenRouter ([`MATCH_MODEL`](#3-environment-variables)) |
-| Backend API | FastAPI + asyncio (`asyncio.to_thread` for all blocking calls) |
-| Bot | python-telegram-bot v21 with album batching and inline keyboards |
+| Backend API | FastAPI + asyncio |
+| Bot | python-telegram-bot with album batching and inline keyboards |
 | Food database | USDA FoodData Central (Foundation + SR Legacy + FNDDS) + Singapore hawker table, local SQLite FTS5, offline-first |
 | Frontend | React + Vite + TypeScript (Telegram Mini App SDK) |
 | Storage | SQLite (meals, goals, saved meal templates) + content-addressed filesystem (photos) |
 | Auth | Telegram `initData` HMAC-SHA256 validation server-side |
 | Deploy | Docker + Railway + persistent volume |
-| Tests | pytest |
+| Tests | pytest and Vitest |
 
 ---
 
-## Project Structure
+## Project structure
 
 ```
 calorie_pipeline.py     Core of the system. Two-stage pipeline: vision detection,
@@ -54,8 +79,7 @@ consumption_tracker.py  Meal log, daily/weekly rollups, user goals, saved meals,
 
 api.py                  FastAPI: /api/detect, /api/confirm, /api/today,
                         /api/history (week-over-week trends), /api/goals,
-                        /api/meal/{id}, /api/saved-meals, and more.
-                        All blocking DB/pipeline calls run in asyncio.to_thread.
+                        /api/meal/{id}, /api/saved-meals, and /privacy.
 
 bot.py                  Telegram handler: photo/album/text estimation,
                         review/correction keyboard flow, all slash commands.
@@ -63,7 +87,7 @@ bot.py                  Telegram handler: photo/album/text estimation,
 
 food_reference.db       Bundled SQLite food reference.
 
-usda_loader.py          One-time ETL: downloads USDA datasets (~210MB),
+usda_loader.py          One-time ETL: downloads USDA datasets,
                         extracts 5 nutrients, builds local SQLite FTS5 index.
 
 usda_local.py           Offline FTS5 search with identical signature to the
@@ -82,21 +106,21 @@ webapp/src/screens/     TodayScreen, CaptureScreen, DetectScreen (bbox overlay),
 
 ---
 
-## Key Design Decisions
+## Key design decisions
 
 **Why two stages?** The model estimates what's on the plate, then the resolution stage scales the matched food's nutrition values by portion size. Using a reference record for matched foods keeps the calorie calculation independent of the vision model.
 
 **Why offline-first?** The bundled SQLite database lets food searches use a local FTS5 index. The live USDA API is a fallback for edge cases; the LLM macro estimate tier is a last resort and is flagged as such to the user.
 
-**Why Singapore hawker data?** Standard USDA coverage of Southeast Asian street food is poor. A curated table adds common dishes like chicken rice, char kway teow, and laksa, with per-100g values for the dishes as served.
+**Why Singapore hawker data?** A curated table adds dishes like chicken rice, char kway teow, and laksa, with per-100g values for the dishes as served.
 
 **Why content-addressed image storage?** UnfatMe saves attached photos when you confirm a meal with food items. Identical photo bytes share a file even if you log them in different months. SQLite holds each photo's relative path and SHA-256 hash. Mount the photo directory on persistent storage to keep your photo history across redeployments.
 
 **Who can see a meal?** Today, Trends, meal history and the photo wall use the Telegram account verified by the server. An image requires a matching meal owned by that account. Deleting a meal removes that link. The shared file, cached draft and audit history can remain after deletion.
 
-**Learning loop:** When a user swaps a food or selects an alternative, the chosen FDC ID is stored as their preference for that detected food string. Future resolutions of the same string surface the preferred match first, so the system improves with use.
+**Food preferences.** The Mini App can favor a match based on how often you logged it for the same detected food name.
 
-**Async correctness:** The pipeline (SQLite FTS5, OpenRouter HTTP, image hashing) is synchronous and blocking. Every FastAPI endpoint wraps these calls in `asyncio.to_thread` so the event loop is never stalled, including while the bot polling loop runs in the same process.
+**Async processing.** Detection and meal logging run synchronous database and model work in worker threads so the API can serve requests while the bot polls.
 
 ### Photo analysis and retries
 
@@ -112,27 +136,19 @@ The Mini App API accepts up to three photos per upload, with a limit of 20 MiB p
 
 ---
 
-## Local Setup
+## Local setup
+
+To preview the Mini App, install the Python dependencies as shown in [run your own copy](#run-your-own-copy). Install Node.js 24 and npm, then run the two development servers.
 
 ```bash
-# 1. Install Python dependencies
-pip install -r requirements.txt
-
-# 2. Configure environment
-cp .env.example .env
-# Set OPENROUTER_API_KEY to enable AI analysis
-
-# 3a. Run the Telegram bot only
-# Set TELEGRAM_BOT_TOKEN in .env first
-python bot.py
-
-# 3b. Preview the Mini App in two terminals with a temporary meal database
+# First terminal, from the repo root
 python dev_server.py
-# In the other terminal
-cd webapp && npm install && npm run dev
+# Second terminal, from the repo root
+npm --prefix webapp ci
+npm --prefix webapp run dev
 ```
 
-Open `http://127.0.0.1:5173`. Both development servers bind to loopback. The API launcher uses disposable meal data and images and starts without Telegram polling or a token. For regular API and bot operation, use the production settings below and run `uvicorn api:app`.
+Open `http://127.0.0.1:5173`. Both development servers bind to loopback. The API launcher uses a temporary meal database and photo directory and starts without polling Telegram or requiring a bot token. Set `OPENROUTER_API_KEY` to try AI analysis. For regular API and bot operation, use the [self-hosting settings](#self-hosting). If you run FastAPI directly, build the Mini App with `npm --prefix webapp run build` before starting `uvicorn api:app`.
 
 ### Database startup
 
@@ -142,7 +158,7 @@ When the runtime database path (normally the gitignored `calories.db`) is missin
 
 If the runtime database already exists, startup skips the seed copy and preserves existing user records. If its USDA search index is missing or empty, load it with `python usda_loader.py --db calories.db`, substituting your runtime path. Docker runs both food loaders for a missing runtime database when the seed is unavailable.
 
-To rebuild `food_reference.db` from upstream USDA datasets (~210MB download) and the curated Singapore hawker list:
+Use these commands to rebuild `food_reference.db` from the USDA datasets and the curated Singapore hawker list.
 
 ```bash
 python usda_loader.py --db food_reference.db --fresh
@@ -151,9 +167,11 @@ python sg_loader.py --db food_reference.db --fresh
 
 ---
 
-## Self-Hosting
+## Self-hosting
 
-UnfatMe ships as a single container that compiles the React Mini App, serves the FastAPI backend, and runs the Telegram bot in polling mode inside the FastAPI lifespan. No webhook setup is needed for the bot itself; HTTPS is only required if you want to open the Telegram Mini App inside Telegram.
+The Docker build compiles the Mini App into the image. FastAPI serves it and runs the Telegram bot in polling mode. Use a public HTTPS URL to open the Mini App inside Telegram. The bot itself uses polling and needs no webhook.
+
+Before you share your bot, replace the bot, contact, and hosting details in [privacy.html](privacy.html), and check its statements against your own setup.
 
 ### 1. Create credentials
 
@@ -166,7 +184,7 @@ UnfatMe tracks per-user AI analysis usage in SQLite (`user_usage`) across both c
 
 - **Private or personal instance.** Set `OWNER_USER_ID` to exempt your Telegram account from the free analysis limit.
 - **Public or shared instance.** Set `FREE_ANALYSIS_LIMIT` to cap lifetime analyses per Telegram user. See [photo analysis and retries](#photo-analysis-and-retries) for what counts against the limit.
-- **Owner contact and stats.** Set `OWNER_CONTACT` (for example `@yourhandle` or `https://t.me/yourhandle`) to include a contact prompt in the limit-reached message. Set `OWNER_USER_ID` to your numeric Telegram user ID (findable via `@userinfobot`) to unlock `/stats` and exclude your account from the usage totals it reports.
+- **Owner contact and stats.** Set `OWNER_CONTACT` (for example `@yourhandle` or `https://t.me/yourhandle`) to include a contact prompt in the limit-reached message. Set `OWNER_USER_ID` to your numeric Telegram user ID to unlock `/stats` and exclude your account from the usage totals it reports.
 
 Send owner commands in a private chat with the bot. `/audit` shows the ten most recent actions and totals by Telegram user, including the owner. `/audit csv` sends the full event history. Treat the export as private user data.
 
@@ -181,11 +199,11 @@ In the CSV, `meal_id` refers to a saved meal for `saved_meal_*` actions and a lo
 | Variable | Required | Default | Notes |
 |---|---|---|---|
 | `TELEGRAM_BOT_TOKEN` | Yes, except for the Mini App preview | -- | Bot token from @BotFather. Normal API startup rejects a missing or blank token even with polling disabled. |
-| `OPENROUTER_API_KEY` | Yes | -- | Authenticates OpenRouter calls |
+| `OPENROUTER_API_KEY` | For the bot and AI analysis | -- | Authenticates OpenRouter calls |
 | `CALORIE_DB_PATH` | No | `calories.db` | Writable SQLite path for the running app. See [Database startup](#database-startup). |
 | `FOOD_REFERENCE_DB_PATH` | No | `food_reference.db` beside the Python modules | SQLite seed path. See [Database startup](#database-startup). |
 | `MEAL_IMAGE_ROOT` | No | `meal_images` | Directory for content-addressed meal photos (`YYYY/MM/<sha256>.<ext>`) |
-| `WEBAPP_URL` | No | -- | Public HTTPS URL of the deployed app. Enables [Mini App launch buttons](#open-the-mini-app-and-edit-goals). |
+| `WEBAPP_URL` | No | -- | Public HTTPS URL of the app. Enables the [Mini App launch buttons](#open-the-mini-app-and-edit-goals) and points the bot's privacy link to `/privacy` on that host. |
 | `FREE_ANALYSIS_LIMIT` | No | `40` | Lifetime free AI analyses per Telegram user across bot and Mini App |
 | `OWNER_CONTACT` | No | -- | Telegram `@handle` or `https://t.me/...` link shown when a user hits `FREE_ANALYSIS_LIMIT` |
 | `OWNER_USER_ID` | No | -- | Owner's numeric Telegram user ID. See [owner settings](#2-choose-free-tier-limit-and-owner-settings). |
@@ -239,17 +257,20 @@ If you put the container behind an HTTPS reverse proxy (Caddy, Nginx, Cloudflare
 
 ---
 
-## Running Tests
+## Running tests
 
 ```bash
-pytest -q
+python -m pytest -q
+npm --prefix webapp ci
+npm --prefix webapp test
+npm --prefix webapp run build
 ```
 
-Tests cover: correction precedence, image deduplication, timezone-boundary rollup (injectable clock), cascade delete, ownership-scoped delete, goal round-trip and partial overlay, `format_goal_progress` over-goal clamping, Telegram keyboard rendering, callback_data 64-byte limit.
+The backend and bot tests cover meal corrections, image deduplication, day boundaries, deletion and ownership, goal updates, keyboard rendering, and Telegram's 64-byte callback data limit. The web tests cover draft editing, navigation, goals, and scan limits.
 
 ---
 
-## Debugging Resolution
+## Debugging resolution
 
 The `calorie.resolve` logger records resolution outcomes at INFO, such as `Food resolved via local` or `No food match`. During a scan, the API sends per-food calorie updates to the requesting user in the detection stream. API access logs omit query strings.
 
@@ -257,7 +278,7 @@ The `calorie.resolve` logger records resolution outcomes at INFO, such as `Food 
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 ## Export a public snapshot
 

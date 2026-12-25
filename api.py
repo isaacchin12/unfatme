@@ -202,6 +202,11 @@ async def lifespan(fast_app: FastAPI):
 app = FastAPI(title="UnfatMe API", version="0.1.0", lifespan=lifespan)
 
 
+@app.get("/privacy", include_in_schema=False)
+async def privacy():
+    return FileResponse(Path(__file__).with_name("privacy.html"), media_type="text/html")
+
+
 # --------------------------------------------------------------------------- #
 # /api/today  (Phase 0: proves the end-to-end path)
 # --------------------------------------------------------------------------- #

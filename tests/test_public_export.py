@@ -17,7 +17,7 @@ def test_public_export_only_copies_allowlisted_head_files_and_rejects_gps(tmp_pa
     for name in (
         "README.md", "design_handoff_telegram_miniapp/notes.md", ".planning/notes.md",
         "estimate_audit_2000-01-01.md", "meal_images/a.jpg", ".env", "calories.db",
-        "webapp/src/assets/hero.png",
+        "webapp/src/assets/hero.png", "privacy.html",
     ):
         file = source / name
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -37,7 +37,7 @@ def test_public_export_only_copies_allowlisted_head_files_and_rejects_gps(tmp_pa
     subprocess.run([sys.executable, script, exported], check=True)
     assert (exported / "README.md").read_text() == "committed fixture"
     assert {p.relative_to(exported).as_posix() for p in exported.rglob("*") if p.is_file()} == {
-        "README.md", "scripts/public-export.py",
+        "README.md", "privacy.html", "scripts/public-export.py",
     }
 
     # Detect GPS metadata by file contents, even on an allowlisted source filename.
